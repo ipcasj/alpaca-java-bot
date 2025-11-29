@@ -69,13 +69,13 @@ mvn exec:java -Dexec.mainClass="com.trading.backtesting.Backtester"
 ### 5. Run Live Bot (Paper Trading)
 
 ```bash
-mvn exec:java -Dexec.mainClass="com.trading.bot.TradingBot"
+mvn exec:java
 ```
 
-Or using the main class configuration:
+### 6. Run Backtester
 
 ```bash
-mvn exec:java
+mvn exec:java -Dapp.main.class="com.trading.backtesting.Backtester"
 ```
 
 ## How It Works

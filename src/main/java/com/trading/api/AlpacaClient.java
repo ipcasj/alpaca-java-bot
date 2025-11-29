@@ -83,7 +83,13 @@ public final class AlpacaClient {
     public List<Bar> getMarketHistory(String symbol, int limit) throws Exception {
         logger.debug("Fetching {} bars for {}", limit, symbol);
         
-        var url = String.format("https://data.alpaca.markets/v2/stocks/%s/bars/latest?feed=iex&limit=%d", symbol, limit);
+        // Request more days back to ensure we get enough trading days (skipping weekends/holidays)
+        var start = java.time.ZonedDateTime.now(java.time.ZoneId.of("America/New_York"))
+                .minusDays(limit * 2L)
+                .format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+                
+        var url = String.format("https://data.alpaca.markets/v2/stocks/%s/bars?timeframe=1Day&feed=iex&limit=%d&start=%s", 
+                symbol, limit, java.net.URLEncoder.encode(start, java.nio.charset.StandardCharsets.UTF_8));
         var response = sendRequest(url, "GET");
         var root = objectMapper.readTree(response);
         
@@ -138,7 +144,11 @@ public final class AlpacaClient {
             return response.body();
         } else {
             var errorMsg = String.format("API Request failed: %d - %s", response.statusCode(), response.body());
-            logger.error(errorMsg);
+            if (response.statusCode() == 404) {
+                logger.debug(errorMsg);
+            } else {
+                logger.error(errorMsg);
+            }
             throw new RuntimeException(errorMsg);
         }
     }
